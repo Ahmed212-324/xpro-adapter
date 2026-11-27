@@ -60,6 +60,10 @@ def services():
         path = "/services?limit=100" + (("&cursor=" + urllib.parse.quote(str(cursor))) if cursor else "")
         payload = xpro("GET", path)
         for it in payload.get("data", []):
+            # Hide services that are out of stock or inactive at X Pro: the
+            # panel sync then treats them as removed and hides them.
+            if it.get("stock_status") == "out_of_stock" or not it.get("is_active", True):
+                continue
             name = (it.get("name_ar") or it.get("name_en") or str(it.get("id"))).strip()
             price = sale_usd(it.get("price_amount") or 0)
             rate = price if RATE_MODE != "per1000" else round(price * 1000, 4)
@@ -80,6 +84,7 @@ def services():
                 "cancel": False,
                 "active": bool(it.get("is_active", True)),
                 "stock": stock,
+                "description": (it.get("description_ar") or it.get("description_en") or ""),
             })
         cursor = payload.get("next_cursor")
         seen += 1
