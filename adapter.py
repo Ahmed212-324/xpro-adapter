@@ -26,6 +26,8 @@ PANEL_KEY = os.environ.get("PANEL_KEY", "").strip()
 MARKUP = float(os.environ.get("MARKUP_PERCENT", "50"))
 EGP_PER_USD = float(os.environ.get("EGP_PER_USD", "56.04"))
 RATE_MODE = os.environ.get("RATE_MODE", "unit").strip().lower()
+# Services hidden temporarily at Ahmed's request (221 = eSIM 500MB, supplier returns HTTP 500 on orders).
+HIDDEN_IDS = {x.strip() for x in os.environ.get("HIDDEN_IDS", "221").split(",") if x.strip()}
 UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 CTX = ssl.create_default_context()
@@ -62,7 +64,7 @@ def services():
         for it in payload.get("data", []):
             # Hide services that are out of stock or inactive at X Pro: the
             # panel sync then treats them as removed and hides them.
-            if it.get("stock_status") == "out_of_stock" or not it.get("is_active", True):
+            if str(it.get("id")) in HIDDEN_IDS or it.get("stock_status") == "out_of_stock" or not it.get("is_active", True):
                 continue
             name = (it.get("name_ar") or it.get("name_en") or str(it.get("id"))).strip()
             price = sale_usd(it.get("price_amount") or 0)
