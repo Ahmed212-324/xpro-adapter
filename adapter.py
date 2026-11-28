@@ -58,7 +58,10 @@ def _cat_name(cat):
 
 def services():
     # X Pro retired by owner decision: expose no services so the panel hides every X Pro product.
-    return []
+    # one inert placeholder (never imported) so the panel does not treat the list as empty
+    return [{"service": "retired-0", "name": "X Pro retired", "type": "Default", "category": "retired",
+             "rate": "999", "min": "1", "max": "1", "refill": False, "cancel": False,
+             "active": False, "stock": 0, "description": "retired"}]
 
 
 def _services_old():
