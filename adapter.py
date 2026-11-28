@@ -57,6 +57,11 @@ def _cat_name(cat):
 
 
 def services():
+    # X Pro retired by owner decision: expose no services so the panel hides every X Pro product.
+    return []
+
+
+def _services_old():
     out, cursor, seen = [], None, 0
     while True:
         path = "/services?limit=100" + (("&cursor=" + urllib.parse.quote(str(cursor))) if cursor else "")
@@ -103,6 +108,10 @@ def balance():
 
 
 def add_order(params):
+    return {"error": "X Pro retired"}
+
+
+def _add_order_old(params):
     sid = params.get("service") or params.get("service_id")
     qty = int(float(params.get("quantity") or 1))
     body = {"service_id": int(float(sid)), "quantity": qty}
